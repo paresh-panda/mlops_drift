@@ -26,8 +26,8 @@ The demo uses an SMS intent classifier that categorizes messages into 5 intents:
 ## Architecture Overview
 
 ```
-┌────────────────────────────────────────────────────────────────────────┐
-│                         INFERENCE LAYER                                │
+┌─────────────────────────────────────────────────────────────────────────┐
+│                           INFERENCE LAYER                                │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │
 │  │    SMS      │  │   Feature   │  │   Intent    │  │   Ground    │    │
 │  │  Ingestion  │  │  Extractor  │  │  Classifier │  │   Truth     │    │
@@ -40,8 +40,8 @@ The demo uses an SMS intent classifier that categorizes messages into 5 intents:
 └────────────────────────────────────┬────────────────────────────────────┘
                                      │
                                      ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│                       DRIFT DETECTION LAYER                            │
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        DRIFT DETECTION LAYER                            │
 │  ┌─────────────────┐  ┌──────────────────┐  ┌─────────────────────┐    │
 │  │   Data Drift    │  │  Concept Drift   │  │    Performance      │    │
 │  │   PSI, KS-test  │  │  ADWIN, DDM      │  │    Monitoring       │    │
@@ -49,21 +49,21 @@ The demo uses an SMS intent classifier that categorizes messages into 5 intents:
 └───────────┼────────────────────┼───────────────────────┼───────────────┘
             │                    │                       │
             ▼                    ▼                       ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│                     OBSERVABILITY + ALERTING                           │
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      OBSERVABILITY + ALERTING                           │
 │  ┌──────────────────────┐  ┌─────────────┐  ┌─────────────────────┐    │
 │  │ Prometheus + Grafana │─▶│ Alertmanager│─▶│   Action Engine     │    │
 │  └──────────────────────┘  └─────────────┘  └──────────┬──────────┘    │
 └────────────────────────────────────────────────────────┼───────────────┘
                                                          │
                                                          ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│                     AUTOMATED REMEDIATION                              │
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      AUTOMATED REMEDIATION                              │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │
 │  │   Retrain   │  │   Rollback  │  │   Traffic   │  │    Scale    │    │
 │  │   Trigger   │  │   Model     │  │    Shift    │  │    Pods     │    │
 │  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘    │
-└────────────────────────────────────────────────────────────────────────┘
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Components
@@ -296,3 +296,6 @@ def execute_custom_action(alert):
 ### Connect to Real Model Registry
 Replace simulation code in `action-engine` with actual MLflow/Kubeflow API calls.
 
+## License
+
+MIT

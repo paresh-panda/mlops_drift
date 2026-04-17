@@ -13,6 +13,7 @@ data:
         access: proxy
         url: http://prometheus:9090
         isDefault: true
+        uid: prometheus
         editable: false
 ---
 apiVersion: v1
@@ -44,11 +45,19 @@ data:
       "annotations": { "list": [] },
       "editable": true,
       "fiscalYearStartMonth": 0,
-      "graphTooltip": 0,
+      "graphTooltip": 1,
       "id": null,
       "links": [],
-      "liveNow": false,
+      "liveNow": true,
       "panels": [
+        {
+          "collapsed": false,
+          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+          "id": 100,
+          "panels": [],
+          "title": "📊 Drift Detection",
+          "type": "row"
+        },
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "fieldConfig": {
@@ -88,17 +97,17 @@ data:
             },
             "overrides": []
           },
-          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
           "id": 1,
           "options": {
             "legend": { "calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true },
-            "tooltip": { "mode": "multi", "sort": "none" }
+            "tooltip": { "mode": "multi", "sort": "desc" }
           },
           "targets": [
             {
               "datasource": { "type": "prometheus", "uid": "prometheus" },
               "expr": "drift_psi_score",
-              "legendFormat": "PSI: {{feature_name}}",
+              "legendFormat": "{{feature_name}}",
               "refId": "A"
             }
           ],
@@ -109,7 +118,7 @@ data:
           "datasource": { "type": "prometheus", "uid": "prometheus" },
           "fieldConfig": {
             "defaults": {
-              "color": { "mode": "palette-classic" },
+              "color": { "mode": "thresholds" },
               "custom": {
                 "axisBorderShow": false,
                 "axisCenteredZero": false,
@@ -118,18 +127,18 @@ data:
                 "axisPlacement": "auto",
                 "barAlignment": 0,
                 "drawStyle": "line",
-                "fillOpacity": 10,
-                "gradientMode": "none",
+                "fillOpacity": 20,
+                "gradientMode": "scheme",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 2,
+                "lineInterpolation": "smooth",
+                "lineWidth": 3,
                 "pointSize": 5,
                 "scaleDistribution": { "type": "linear" },
                 "showPoints": "auto",
                 "spanNulls": false,
                 "stacking": { "group": "A", "mode": "none" },
-                "thresholdsStyle": { "mode": "line" }
+                "thresholdsStyle": { "mode": "area" }
               },
               "mappings": [],
               "thresholds": {
@@ -140,14 +149,16 @@ data:
                   { "color": "green", "value": 0.85 }
                 ]
               },
-              "unit": "percentunit"
+              "unit": "percentunit",
+              "min": 0,
+              "max": 1
             },
             "overrides": []
           },
-          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
           "id": 2,
           "options": {
-            "legend": { "calcs": ["last", "mean"], "displayMode": "table", "placement": "right", "showLegend": true },
+            "legend": { "calcs": ["last", "mean", "min"], "displayMode": "table", "placement": "right", "showLegend": true },
             "tooltip": { "mode": "multi", "sort": "none" }
           },
           "targets": [
@@ -160,6 +171,14 @@ data:
           ],
           "title": "Concept Drift - Model Accuracy",
           "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 },
+          "id": 101,
+          "panels": [],
+          "title": "📈 Model Performance",
+          "type": "row"
         },
         {
           "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -193,7 +212,7 @@ data:
             },
             "overrides": []
           },
-          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 10 },
           "id": 3,
           "options": {
             "legend": { "calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true },
@@ -222,41 +241,41 @@ data:
                 "axisLabel": "",
                 "axisPlacement": "auto",
                 "barAlignment": 0,
-                "drawStyle": "line",
-                "fillOpacity": 10,
-                "gradientMode": "none",
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "gradientMode": "hue",
                 "hideFrom": { "legend": false, "tooltip": false, "viz": false },
                 "insertNulls": false,
                 "lineInterpolation": "linear",
-                "lineWidth": 2,
+                "lineWidth": 1,
                 "pointSize": 5,
                 "scaleDistribution": { "type": "linear" },
-                "showPoints": "auto",
+                "showPoints": "never",
                 "spanNulls": false,
-                "stacking": { "group": "A", "mode": "none" },
+                "stacking": { "group": "A", "mode": "normal" },
                 "thresholdsStyle": { "mode": "off" }
               },
               "mappings": [],
               "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
-              "unit": "short"
+              "unit": "reqps"
             },
             "overrides": []
           },
-          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 10 },
           "id": 4,
           "options": {
-            "legend": { "calcs": ["last"], "displayMode": "table", "placement": "right", "showLegend": true },
-            "tooltip": { "mode": "multi", "sort": "none" }
+            "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "right", "showLegend": true },
+            "tooltip": { "mode": "multi", "sort": "desc" }
           },
           "targets": [
             {
               "datasource": { "type": "prometheus", "uid": "prometheus" },
               "expr": "rate(model_predictions_total[1m])",
-              "legendFormat": "{{prediction}}",
+              "legendFormat": "{{intent}}",
               "refId": "A"
             }
           ],
-          "title": "Prediction Rate (per second)",
+          "title": "Prediction Rate by Intent (per second)",
           "type": "timeseries"
         },
         {
@@ -298,7 +317,7 @@ data:
             },
             "overrides": []
           },
-          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+          "gridPos": { "h": 7, "w": 12, "x": 0, "y": 17 },
           "id": 5,
           "options": {
             "legend": { "calcs": ["last", "mean", "max"], "displayMode": "table", "placement": "right", "showLegend": true },
@@ -336,19 +355,69 @@ data:
               "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
               "unit": "short"
             },
-            "overrides": []
+            "overrides": [
+              { "matcher": { "id": "byName", "options": "transactional" }, "properties": [{ "id": "color", "value": { "fixedColor": "blue", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "promotional" }, "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "spam" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "personal" }, "properties": [{ "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "service" }, "properties": [{ "id": "color", "value": { "fixedColor": "purple", "mode": "fixed" } }] }
+            ]
           },
-          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+          "gridPos": { "h": 7, "w": 12, "x": 12, "y": 17 },
+          "id": 7,
+          "options": {
+            "displayLabels": ["name", "percent"],
+            "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "values": ["value", "percent"] },
+            "pieType": "pie",
+            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+            "tooltip": { "mode": "single", "sort": "none" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "prometheus" },
+              "expr": "model_predictions_total",
+              "legendFormat": "{{intent}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Intent Distribution (Total)",
+          "type": "piechart"
+        },
+        {
+          "collapsed": false,
+          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 24 },
+          "id": 102,
+          "panels": [],
+          "title": "🔧 Remediation Actions",
+          "type": "row"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "description": "Count of each remediation action type: retrain, rollback, traffic_shift, scale",
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "thresholds" },
+              "mappings": [],
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 3 }, { "color": "red", "value": 5 }] },
+              "unit": "short"
+            },
+            "overrides": [
+              { "matcher": { "id": "byName", "options": "retrain" }, "properties": [{ "id": "color", "value": { "fixedColor": "blue", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "rollback" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "traffic_shift" }, "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "scale" }, "properties": [{ "id": "color", "value": { "fixedColor": "purple", "mode": "fixed" } }] }
+            ]
+          },
+          "gridPos": { "h": 6, "w": 8, "x": 0, "y": 25 },
           "id": 6,
           "options": {
-            "colorMode": "value",
-            "graphMode": "area",
-            "justifyMode": "auto",
-            "orientation": "auto",
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
             "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
-            "textMode": "auto"
+            "textMode": "value_and_name"
           },
-          "pluginVersion": "10.2.2",
           "targets": [
             {
               "datasource": { "type": "prometheus", "uid": "prometheus" },
@@ -357,21 +426,227 @@ data:
               "refId": "A"
             }
           ],
-          "title": "Remediation Actions Taken",
+          "title": "Actions by Type",
+          "type": "stat"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "description": "Alerts received by drift type and severity",
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "thresholds" },
+              "mappings": [],
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 10 }, { "color": "red", "value": 25 }] },
+              "unit": "short"
+            },
+            "overrides": [
+              { "matcher": { "id": "byRegexp", "options": ".*critical.*" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] },
+              { "matcher": { "id": "byRegexp", "options": ".*warning.*" }, "properties": [{ "id": "color", "value": { "fixedColor": "yellow", "mode": "fixed" } }] }
+            ]
+          },
+          "gridPos": { "h": 6, "w": 8, "x": 8, "y": 25 },
+          "id": 8,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "justifyMode": "center",
+            "orientation": "horizontal",
+            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+            "textMode": "value_and_name"
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "prometheus" },
+              "expr": "action_engine_alerts_received_total",
+              "legendFormat": "{{drift_type}} ({{severity}})",
+              "refId": "A"
+            }
+          ],
+          "title": "Alerts Received",
+          "type": "stat"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "description": "Current traffic split between model versions",
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "palette-classic" },
+              "mappings": [],
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
+              "unit": "percent"
+            },
+            "overrides": [
+              { "matcher": { "id": "byName", "options": "v1" }, "properties": [{ "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "v1-shadow" }, "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }] }
+            ]
+          },
+          "gridPos": { "h": 6, "w": 8, "x": 16, "y": 25 },
+          "id": 9,
+          "options": {
+            "displayLabels": ["name", "value"],
+            "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "values": ["value"] },
+            "pieType": "donut",
+            "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+            "tooltip": { "mode": "single", "sort": "none" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "prometheus" },
+              "expr": "action_engine_traffic_split",
+              "legendFormat": "{{model_version}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Traffic Split",
+          "type": "piechart"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "description": "Timeline of remediation actions",
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "palette-classic" },
+              "custom": { "axisBorderShow": false, "drawStyle": "bars", "fillOpacity": 100, "gradientMode": "hue", "lineWidth": 1, "showPoints": "never", "stacking": { "group": "A", "mode": "normal" } },
+              "mappings": [],
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
+              "unit": "short"
+            },
+            "overrides": [
+              { "matcher": { "id": "byName", "options": "retrain" }, "properties": [{ "id": "color", "value": { "fixedColor": "blue", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "rollback" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "traffic_shift" }, "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }] },
+              { "matcher": { "id": "byName", "options": "scale" }, "properties": [{ "id": "color", "value": { "fixedColor": "purple", "mode": "fixed" } }] }
+            ]
+          },
+          "gridPos": { "h": 6, "w": 12, "x": 0, "y": 31 },
+          "id": 10,
+          "options": {
+            "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "right", "showLegend": true },
+            "tooltip": { "mode": "multi", "sort": "none" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "prometheus" },
+              "expr": "increase(action_engine_actions_taken_total[1m])",
+              "legendFormat": "{{action_type}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Actions Timeline",
+          "type": "timeseries"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "description": "Timeline of drift alerts",
+          "fieldConfig": {
+            "defaults": {
+              "color": { "mode": "palette-classic" },
+              "custom": { "axisBorderShow": false, "drawStyle": "bars", "fillOpacity": 100, "gradientMode": "hue", "lineWidth": 1, "showPoints": "never", "stacking": { "group": "A", "mode": "normal" } },
+              "mappings": [],
+              "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] },
+              "unit": "short"
+            },
+            "overrides": [
+              { "matcher": { "id": "byRegexp", "options": ".*critical.*" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] },
+              { "matcher": { "id": "byRegexp", "options": ".*warning.*" }, "properties": [{ "id": "color", "value": { "fixedColor": "yellow", "mode": "fixed" } }] }
+            ]
+          },
+          "gridPos": { "h": 6, "w": 12, "x": 12, "y": 31 },
+          "id": 11,
+          "options": {
+            "legend": { "calcs": ["sum"], "displayMode": "table", "placement": "right", "showLegend": true },
+            "tooltip": { "mode": "multi", "sort": "none" }
+          },
+          "targets": [
+            {
+              "datasource": { "type": "prometheus", "uid": "prometheus" },
+              "expr": "increase(action_engine_alerts_received_total[1m])",
+              "legendFormat": "{{drift_type}} ({{severity}})",
+              "refId": "A"
+            }
+          ],
+          "title": "Alerts Timeline",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": { "h": 1, "w": 24, "x": 0, "y": 37 },
+          "id": 103,
+          "panels": [],
+          "title": "📋 Summary Stats",
+          "type": "row"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }, "unit": "short" } },
+          "gridPos": { "h": 4, "w": 4, "x": 0, "y": 38 },
+          "id": 12,
+          "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
+          "targets": [{ "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(model_predictions_total)", "refId": "A" }],
+          "title": "Total Predictions",
+          "type": "stat"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }, "unit": "short" } },
+          "gridPos": { "h": 4, "w": 4, "x": 4, "y": 38 },
+          "id": 13,
+          "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
+          "targets": [{ "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "drift_samples_processed_total", "refId": "A" }],
+          "title": "Drift Samples",
+          "type": "stat"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 20 }, { "color": "red", "value": 50 }] }, "unit": "short" } },
+          "gridPos": { "h": 4, "w": 4, "x": 8, "y": 38 },
+          "id": 14,
+          "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
+          "targets": [{ "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(action_engine_alerts_received_total)", "refId": "A" }],
+          "title": "Total Alerts",
+          "type": "stat"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 5 }, { "color": "red", "value": 10 }] }, "unit": "short" } },
+          "gridPos": { "h": 4, "w": 4, "x": 12, "y": 38 },
+          "id": 15,
+          "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
+          "targets": [{ "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(action_engine_actions_taken_total)", "refId": "A" }],
+          "title": "Total Actions",
+          "type": "stat"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "yellow", "value": 0.7 }, { "color": "green", "value": 0.85 }] }, "unit": "percentunit" } },
+          "gridPos": { "h": 4, "w": 4, "x": 16, "y": 38 },
+          "id": 16,
+          "options": { "colorMode": "background", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
+          "targets": [{ "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "drift_model_accuracy", "refId": "A" }],
+          "title": "Model Accuracy",
+          "type": "stat"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "mappings": [{ "options": { "1": { "text": "v1" } }, "type": "value" }], "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } } },
+          "gridPos": { "h": 4, "w": 4, "x": 20, "y": 38 },
+          "id": 17,
+          "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] }, "textMode": "value" },
+          "targets": [{ "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "action_engine_active_model_version", "refId": "A" }],
+          "title": "Model Version",
           "type": "stat"
         }
       ],
       "refresh": "5s",
       "schemaVersion": 38,
-      "tags": ["mlops", "drift", "monitoring"],
+      "tags": ["mlops", "drift", "monitoring", "remediation"],
       "templating": { "list": [] },
-      "time": { "from": "now-15m", "to": "now" },
+      "time": { "from": "now-30m", "to": "now" },
       "timepicker": {},
       "timezone": "browser",
       "title": "MLOps Drift Monitoring",
       "uid": "mlops-drift",
-      "version": 1,
-      "weekStart": ""
+      "version": 2
     }
 ---
 apiVersion: apps/v1
@@ -443,3 +718,4 @@ spec:
       targetPort: 3000
       nodePort: 30300
   type: NodePort
+

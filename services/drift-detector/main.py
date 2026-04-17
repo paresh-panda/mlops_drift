@@ -148,18 +148,24 @@ def calculate_accuracy(predictions: List[int], ground_truth: List[int]) -> float
     return correct / min_len
 
 
-def simulate_ground_truth(prediction: int, probability: float) -> int:
+def simulate_ground_truth(prediction: int, confidence: float) -> int:
     """
     Simulate ground truth for demo purposes.
     In production, this would come from delayed labels.
     
-    Simulates concept drift by occasionally flipping labels.
+    Simulates concept drift by occasionally returning different labels.
+    Higher confidence = more likely to be correct.
     """
-    # Base accuracy around 85%
-    if np.random.random() < 0.85:
+    # Use confidence to determine if prediction is "correct"
+    # Higher confidence = higher chance of matching ground truth
+    accuracy_threshold = 0.7 + (confidence * 0.2)  # Range: 0.7 to 0.9
+    
+    if np.random.random() < accuracy_threshold:
         return prediction
     else:
-        return 1 - prediction
+        # Return a random different class (0-4, excluding prediction)
+        other_classes = [i for i in range(5) if i != prediction]
+        return np.random.choice(other_classes)
 
 
 async def send_alert(drift_type: str, severity: str, details: dict):
@@ -190,19 +196,38 @@ async def send_alert(drift_type: str, severity: str, details: dict):
 def process_prediction(entry: dict):
     """Process a single prediction entry."""
     try:
-        features = json.loads(entry.get("features", "[]"))
-        prediction = int(entry.get("prediction", 0))
-        probability = float(entry.get("probability", 0.5))
+        # Parse features - model-server sends dict like {"msg_length": 18.0, ...}
+        features_raw = entry.get("features", "{}")
+        if isinstance(features_raw, str):
+            features = json.loads(features_raw)
+        else:
+            features = features_raw
         
-        # Add to buffers
-        for i, name in enumerate(FEATURE_NAMES):
-            if i < len(features):
-                feature_buffer[name].append(features[i])
+        # Model-server sends "intent" (string) not "prediction" (int)
+        intent = entry.get("intent", "transactional")
+        
+        # Map intent string to int for accuracy calculation
+        intent_map = {
+            "transactional": 0,
+            "promotional": 1,
+            "spam": 2,
+            "personal": 3,
+            "service": 4
+        }
+        prediction = intent_map.get(intent, 0)
+        
+        # Model-server sends "confidence" not "probability"
+        confidence = float(entry.get("confidence", 0.5))
+        
+        # Add to feature buffers - features is a dict with named keys
+        for name in FEATURE_NAMES:
+            if name in features:
+                feature_buffer[name].append(float(features[name]))
         
         prediction_buffer.append(prediction)
         
         # Simulate ground truth (in production, this comes from delayed labels)
-        ground_truth = simulate_ground_truth(prediction, probability)
+        ground_truth = simulate_ground_truth(prediction, confidence)
         ground_truth_buffer.append(ground_truth)
         
         SAMPLES_PROCESSED.inc()
@@ -256,7 +281,7 @@ def check_drift() -> dict:
             "ks_pvalue": round(ks_pvalue, 4),
             "current_mean": round(float(current_values.mean()), 2),
             "baseline_mean": baseline_mean,
-            "drifted": psi > PSI_THRESHOLD or ks_pvalue < KS_THRESHOLD
+            "drifted": bool(psi > PSI_THRESHOLD or ks_pvalue < KS_THRESHOLD)
         }
         
         # Check for alerts
@@ -278,15 +303,16 @@ def check_drift() -> dict:
         accuracy = calculate_accuracy(predictions, ground_truth)
         CONCEPT_DRIFT_ACCURACY.set(accuracy)
         
-        # Prediction distribution
-        positive_ratio = sum(predictions) / len(predictions) if predictions else 0
-        PREDICTION_DISTRIBUTION.set(positive_ratio)
+        # Intent distribution (spam ratio as indicator)
+        spam_count = predictions.count(2)  # 2 = spam
+        spam_ratio = spam_count / len(predictions) if predictions else 0
+        PREDICTION_DISTRIBUTION.set(spam_ratio)
         
         results["concept_drift"] = {
             "accuracy": round(accuracy, 4),
-            "positive_ratio": round(positive_ratio, 4),
+            "spam_ratio": round(spam_ratio, 4),
             "sample_size": len(predictions),
-            "drifted": accuracy < ACCURACY_THRESHOLD
+            "drifted": bool(accuracy < ACCURACY_THRESHOLD)
         }
         
         if accuracy < ACCURACY_THRESHOLD:

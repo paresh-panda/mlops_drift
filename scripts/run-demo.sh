@@ -207,9 +207,11 @@ run_demo() {
     run_phase "Recovery - Back to Normal" "normal" 30 2
     
     # Final summary
-    echo -e "\n${BLUE}╔═══════════════════════════════════════════════════════════╗${NC}"
-    echo -e "${BLUE}║                    Demo Complete!                          ║${NC}"
-    echo -e "${BLUE}╚═══════════════════════════════════════════════════════════╝${NC}"
+    #
+    echo -e "\n"
+    echo -e "${BLUE}   ╔═══════════════════════════════════════════════════════════╗${NC}"
+    echo -e "${BLUE}   ║                    Demo Complete!                         ║${NC}"
+    echo -e "${BLUE}   ╚═══════════════════════════════════════════════════════════╝${NC}"
     
     echo -e "\n${GREEN}Action Engine History:${NC}"
     curl -s "$ACTION_ENGINE_URL/history/actions?limit=10" | python3 -c "
